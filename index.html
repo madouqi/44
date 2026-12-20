@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI校园学习咨询助手</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+    }
+    body {
+        background-color: #f0f5fc;
+        color: #2d3748;
+    }
+    .header {
+        background: linear-gradient(135deg, #2b6cb0, #4299e1);
+        color: #fff;
+        text-align: center;
+        padding: 18px 12px;
+        font-size: 22px;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+    .container {
+        max-width: 1400px;
+        margin: 20px auto;
+        padding: 0 16px;
+        display: grid;
+        grid-template-columns: 240px 1fr 280px;
+        gap: 16px;
+        align-items: start;
+    }
+
+    /* 左侧快捷问题区 */
+    .left-panel {
+        background: #fff;
+        border-radius: 10px;
+        padding: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .left-panel h3 {
+        font-size: 16px;
+        color: #2b6cb0;
+        margin-bottom: 12px;
+    }
+    .quick-btn {
+        display: block;
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0;
+        border: none;
+        border-radius: 6px;
+        background: #e8f0fc;
+        color: #2b6cb0;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .quick-btn:hover {
+        background: #2b6cb0;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    /* 中间聊天区 */
+    .chat-panel {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        display: flex;
+        flex-direction: column;
+        height: 650px;
+    }
+    .chat-box {
+        flex: 1;
+        padding: 16px;
+        overflow-y: auto;
+    }
+    .msg-item {
+        margin: 10px 0;
+    }
+    .bubble {
+        display: inline-block;
+        padding: 10px 14px;
+        max-width: 80%;
+        line-height: 1.6;
+        font-size: 15px;
+        word-break: break-word;
+    }
+    .user-msg {
+        text-align: right;
+    }
+    .user-msg .bubble {
+        background: #2b6cb0;
+        color: #fff;
+        border-radius: 12px 12px 2px 12px;
+    }
+    .ai-msg {
+        text-align: left;
+    }
+    .ai-msg .bubble {
+        background: #edf2f7;
+        color: #2d3748;
+        border-radius: 12px 12px 12px 2px;
+    }
+    .input-area {
+        display: flex;
+        gap: 8px;
+        padding: 14px;
+        border-top: 1px solid #e2e8f0;
+    }
+    #questionInput {
+        flex: 1;
+        min-width: 0;
+        padding: 10px 12px;
+        font-size: 15px;
+        border: 1px solid #cbd5e0;
+        border-radius: 6px;
+        outline: none;
+    }
+    #questionInput:focus {
+        border-color: #2b6cb0;
+    }
+    #sendBtn, #clearBtn {
+        padding: 10px 18px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        color: #fff;
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    #sendBtn {
+        background: #2b6cb0;
+    }
+    #sendBtn:hover {
+        background: #2c5282;
+    }
+    #sendBtn:disabled {
+        background: #a0aec0;
+        cursor: not-allowed;
+    }
+    #clearBtn {
+        background: #e53e3e;
+    }
+    #clearBtn:hover {
+        background: #c53030;
+    }
+
+    /* 右侧考试提醒 */
+    .right-panel {
+        background: #fff;
+        border-radius: 10px;
+        padding: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .right-panel h3 {
+        font-size: 16px;
+        color: #2b6cb0;
+        margin-bottom: 12px;
+    }
+    .exam-item {
+        padding: 10px 0;
+        border-bottom: 1px dashed #e2e8f0;
+    }
+    .exam-item:last-child {
+        border-bottom: none;
+    }
+    .exam-title {
+        font-weight: bold;
+        font-size: 14px;
+    }
+    .exam-time {
+        font-size: 13px;
+        color: #718096;
+        margin-top: 4px;
+    }
+
+    /* 顶部简单说明 */
+    .tip {
+        font-size: 13px;
+        color: #a0aec0;
+        line-height: 1.8;
+        margin-top: 10px;
+    }
+
+    /* 移动端适配：屏幕宽度小于768px改为上下堆叠 */
+    @media (max-width: 768px) {
+        .container {
+            grid-template-columns: 1fr;
+            margin: 12px auto;
+        }
+        .chat-panel {
+            height: 520px;
+            order: -1;
+        }
+        .header {
+            font-size: 18px;
+        }
+        #sendBtn, #clearBtn {
+            padding: 10px 10px;
+            font-size: 13px;
+        }
+        .input-area {
+            gap: 6px;
+            padding: 10px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="header">AI 校园学习咨询助手</div>
+
+<div class="container">
+
+    <!-- 左侧：快捷问题 -->
+    <div class="left-panel">
+        <h3>🔖 快捷提问</h3>
+        <button class="quick-btn">图书馆开放时间</button>
+        <button class="quick-btn">补办校园卡</button>
+        <button class="quick-btn">选课流程</button>
+        <button class="quick-btn">奖学金申请</button>
+        <p class="tip">提示：点击按钮可直接提问，也可以自己在输入框里提问。</p>
+    </div>
+
+    <!-- 中间：聊天区 -->
+    <div class="chat-panel">
+        <div class="chat-box" id="chatBox"></div>
+        <div class="input-area">
+            <input id="questionInput" type="text" placeholder="请输入你的校园问题，例如：饭卡丢了怎么办">
+            <button id="sendBtn">发送</button>
+            <button id="clearBtn">清空对话</button>
+        </div>
+    </div>
+
+    <!-- 右侧：考试提醒 -->
+    <div class="right-panel">
+        <h3>📅 考试提醒</h3>
+        <div class="exam-item">
+            <div class="exam-title">大学英语四六级考试</div>
+            <div class="exam-time">12 月中旬（具体以教务处通知为准）</div>
+        </div>
+        <div class="exam-item">
+            <div class="exam-title">期末考试周</div>
+            <div class="exam-time">次年 1 月上旬</div>
+        </div>
+        <div class="exam-item">
+            <div class="exam-title">全国计算机等级考试</div>
+            <div class="exam-time">3—4 月、9 月</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+/* ===================== 1. 内置校园问答知识库 ===================== */
+var qaKnowledge = [
+    {
+        keywords: ["校园卡", "饭卡", "卡丢了", "补办", "校园一卡通"],
+        answer: "校园卡补办：携带本人身份证到校园卡服务中心（学生事务大厅）办理，工作日 8:30—17:00；补办工本费一般 20 元，原卡余额会自动转入新卡。"
+    },
+    {
+        keywords: ["图书馆", "开放时间", "自习室", "借书"],
+        answer: "图书馆开放时间：周一至周日 8:00—22:00，节假日开放时间以图书馆官网或公众号通知为准；本科生可借图书 10 册，借期 30 天。"
+    },
+    {
+        keywords: ["选课", "选课流程", "退课", "抢课"],
+        answer: "选课流程：登录教务系统 → 进入「选课」模块 → 选择课程 → 确认提交。注意选课学分的上限要求，退课需在选课开放时间段内完成。"
+    },
+    {
+        keywords: ["奖学金", "评奖", "助学金", "评优"],
+        answer: "奖学金申请：关注学生处/教务处发布的评奖通知，一般要求学年绩点达标、无违纪记录，按通知填写申请表并提交至学院，由学院评审公示。"
+    },
+    {
+        keywords: ["考试", "期末", "四六级", "成绩"],
+        answer: "考试信息：四六级考试通常在 6 月和 12 月中旬，期末考试周一般在学期末最后两周，具体时间请查看教务系统考试安排。"
+    },
+    {
+        keywords: ["请假", "请假流程", "请假条"],
+        answer: "请假流程：在学工系统提交请假申请，注明事由与起止时间，3 天以内由辅导员审批，3 天以上需学院审批；返校后及时销假。"
+    }
+];
+
+/* ===================== 2. DOM 元素 ===================== */
+var chatBox = document.getElementById("chatBox");
+var questionInput = document.getElementById("questionInput");
+var sendBtn = document.getElementById("sendBtn");
+var clearBtn = document.getElementById("clearBtn");
+var quickBtns = document.querySelectorAll(".quick-btn");
+
+/* ===================== 3. 关键词匹配，生成回答 ===================== */
+function getAiReply(userInput) {
+    var inputText = userInput.toLowerCase();
+    for (var i = 0; i < qaKnowledge.length; i++) {
+        var item = qaKnowledge[i];
+        for (var j = 0; j < item.keywords.length; j++) {
+            if (inputText.indexOf(item.keywords[j].toLowerCase()) !== -1) {
+                return item.answer;
+            }
+        }
+    }
+    return "抱歉，我暂时还无法回答该问题，你可以尝试咨询辅导员或者访问校园官网获取信息。";
+}
+
+/* ===================== 4. 渲染消息气泡 ===================== */
+function appendMessage(text, isUser) {
+    var div = document.createElement("div");
+    div.className = isUser ? "msg-item user-msg" : "msg-item ai-msg";
+    var bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+    div.appendChild(bubble);
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+/* ===================== 5. 发送消息主流程 ===================== */
+function sendMessage() {
+    var text = questionInput.value.trim();
+    if (!text) {
+        return;
+    }
+    appendMessage(text, true);
+    questionInput.value = "";
+    sendBtn.disabled = true;
+
+    // loading 提示
+    var loading = document.createElement("div");
+    loading.className = "msg-item ai-msg";
+    var lb = document.createElement("div");
+    lb.className = "bubble";
+    lb.textContent = "正在思考…";
+    loading.appendChild(lb);
+    chatBox.appendChild(loading);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    // 模拟网络延时后返回答案
+    setTimeout(function () {
+        chatBox.removeChild(loading);
+        appendMessage(getAiReply(text), false);
+        sendBtn.disabled = false;
+        questionInput.focus();
+    }, 700);
+}
+
+/* ===================== 6. 事件绑定 ===================== */
+sendBtn.addEventListener("click", sendMessage);
+
+questionInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+        sendMessage();
+    }
+});
+
+clearBtn.addEventListener("click", function () {
+    chatBox.innerHTML = "";
+    appendMessage("对话已清空，你可以重新开始提问啦～", false);
+});
+
+for (var k = 0; k < quickBtns.length; k++) {
+    quickBtns[k].addEventListener("click", function () {
+        questionInput.value = this.textContent;
+        sendMessage();
+    });
+}
+
+/* ===================== 7. 初始欢迎语 ===================== */
+appendMessage("你好，我是 AI 校园学习咨询助手，可以帮你查询图书馆、校园卡、选课、奖学金、考试等相关信息，直接输入问题即可～", false);
+</script>
+
+</body>
+</html>
